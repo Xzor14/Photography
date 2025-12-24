@@ -1,0 +1,64 @@
+/* ImageOptimizer.css */
+.image-container {
+  position: relative;
+  overflow: hidden;
+  background: var(--light-bg);
+}
+
+.image-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(10px);
+  transform: scale(1.1);
+  transition: opacity 0.3s ease;
+}
+
+.optimized-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.optimized-image.loaded {
+  opacity: 1;
+}
+
+.optimized-image.error {
+  display: none;
+}
+
+.image-fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--light-bg);
+  color: var(--text-gray);
+}
+
+.image-fallback span {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+/* Smooth image loading */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.optimized-image.loaded {
+  animation: fadeIn 0.3s ease;
+}

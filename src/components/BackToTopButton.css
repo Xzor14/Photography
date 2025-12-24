@@ -1,0 +1,354 @@
+/* src/components/BackToTopButton.css */
+.back-to-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  background: var(--primary-gradient);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  transform: translateY(20px) scale(0.8);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(106, 17, 203, 0.3);
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top.hovered {
+  transform: translateY(-5px) scale(1.1);
+  box-shadow: 0 10px 30px rgba(106, 17, 203, 0.5);
+}
+
+.back-to-top.scrolling {
+  animation: shutter-click 0.5s ease;
+}
+
+/* Progress Ring */
+.progress-ring {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.back-to-top.hovered .progress-ring {
+  opacity: 1;
+}
+
+.progress-circle {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 3;
+}
+
+.progress-fill {
+  fill: none;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: calc(283 - (283 * var(--progress)) / 100);
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+/* Camera Icon */
+.camera-icon {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.back-to-top .camera-icon {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.back-to-top.hovered .camera-icon {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.camera-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.camera-lens {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: #111;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lens-inner {
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 30% 30%, #333, #000);
+  border-radius: 50%;
+}
+
+.lens-aperture {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: conic-gradient(
+    from 0deg,
+    #000 0deg 90deg,
+    #444 90deg 180deg,
+    #000 180deg 270deg,
+    #444 270deg
+  );
+  border-radius: 50%;
+  animation: aperture-spin 3s infinite linear;
+}
+
+.camera-flash {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 4px;
+  background: #fff;
+  border-radius: 2px;
+  opacity: 0;
+  animation: flash 5s infinite;
+}
+
+.back-to-top.scrolling .camera-flash {
+  animation: shutter-flash 0.5s ease;
+}
+
+/* Arrow Icon */
+.arrow-icon {
+  position: absolute;
+  font-size: 1.5rem;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.back-to-top.hovered .arrow-icon {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.arrow-up {
+  display: block;
+  animation: bounce 2s infinite;
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.back-to-top.hovered .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tooltip-text {
+  color: white;
+}
+
+.tooltip-progress {
+  background: var(--primary-gradient);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+/* Ripple Effect */
+.ripple-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 2s infinite;
+}
+
+.back-to-top:active .ripple-effect {
+  animation: click-ripple 0.6s ease;
+}
+
+/* Animations */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes aperture-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes flash {
+  0%, 100% { opacity: 0; }
+  10%, 12% { opacity: 1; }
+}
+
+@keyframes shutter-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+@keyframes shutter-click {
+  0%, 100% { transform: translateY(-5px) scale(1.1); }
+  50% { transform: translateY(-5px) scale(0.9); }
+}
+
+@keyframes ripple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.5;
+  }
+  100% {
+    width: 200%;
+    height: 200%;
+    opacity: 0;
+  }
+}
+
+@keyframes click-ripple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.5;
+  }
+  100% {
+    width: 200%;
+    height: 200%;
+    opacity: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+  }
+  
+  .tooltip {
+    display: none;
+  }
+  
+  .camera-icon {
+    width: 25px;
+    height: 25px;
+  }
+  
+  .arrow-icon {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .back-to-top {
+    bottom: 15px;
+    right: 15px;
+    width: 45px;
+    height: 45px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .tooltip,
+  .camera-icon,
+  .arrow-icon {
+    transition: none !important;
+  }
+  
+  .progress-fill,
+  .back-to-top.hovered,
+  .back-to-top.scrolling {
+    transition: none !important;
+  }
+  
+  .lens-aperture,
+  .camera-flash,
+  .arrow-up,
+  .ripple-effect {
+    animation: none !important;
+  }
+  
+  .back-to-top.hovered {
+    transform: none !important;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .back-to-top {
+    background: #6a11cb;
+    border: 2px solid white;
+  }
+  
+  .progress-fill {
+    stroke: white;
+  }
+  
+  .tooltip {
+    background: black;
+    border: 2px solid white;
+  }
+}

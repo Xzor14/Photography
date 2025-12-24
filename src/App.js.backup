@@ -1,0 +1,116 @@
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import './App.css';
+
+// Lazy loading untuk components besar
+const GallerySection = lazy(() => import('./components/GallerySection'));
+const ServicesSection = lazy(() => import('./components/ServicesSection'));
+const TestimonialsSection = lazy(() => import('./components/TestimonialsSection'));
+
+// Components kecil tetap di-load langsung
+import ParticlesBackground from './components/ParticlesBackground';
+import Header from './components/Header';
+import HeroSection from './components/HeroSection';
+import AboutSection from './components/AboutSection';
+import ContactSection from './components/ContactSection';
+import BackToTopButton from './components/BackToTopButton';
+import Footer from './components/Footer';
+import LoadingSpinner from './components/LoadingSpinner';
+
+function App() {
+  const [activeTab, setActiveTab] = useState('home');
+  const [loaded, setLoaded] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Debounce untuk scroll event
+  const scrollTimeout = useRef(null);
+  
+  useEffect(() => {
+    // Check device type
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    // Trigger animasi setelah komponen dimount
+    setTimeout(() => setLoaded(true), 300);
+    
+    // Optimized scroll handler dengan debounce
+    const handleScroll = () => {
+      if (scrollTimeout.current) {
+        clearTimeout(scrollTimeout.current);
+      }
+      
+      scrollTimeout.current = setTimeout(() => {
+        setScrollY(window.pageYOffset);
+      }, 16); // ~60fps
+    };
+    
+    // Intersection Observer untuk lazy loading
+    const setupIntersectionObserver = () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            const src = img.getAttribute('data-src');
+            if (src) {
+              img.src = src;
+              img.classList.add('loaded');
+            }
+            observer.unobserve(img);
+          }
+        });
+      }, {
+        rootMargin: '50px',
+        threshold: 0.1
+      });
+      
+      document.querySelectorAll('img[data-src]').forEach(img => {
+        observer.observe(img);
+      });
+    };
+    
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    setTimeout(setupIntersectionObserver, 1000);
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkMobile);
+      if (scrollTimeout.current) {
+        clearTimeout(scrollTimeout.current);
+      }
+    };
+  }, []);
+  
+  return (
+    <div className="App">
+      <ParticlesBackground />
+      <Header activeTab={activeTab} setActiveTab={setActiveTab} scrollY={scrollY} />
+      <main>
+        <HeroSection loaded={loaded} scrollY={scrollY} />
+        <AboutSection />
+        
+        {/* Lazy loaded sections dengan Suspense */}
+        <Suspense fallback={<LoadingSpinner />}>
+          <GallerySection />
+        </Suspense>
+        
+        <Suspense fallback={<LoadingSpinner />}>
+          <ServicesSection />
+        </Suspense>
+        
+        <Suspense fallback={<LoadingSpinner />}>
+          <TestimonialsSection />
+        </Suspense>
+        
+        <ContactSection />
+      </main>
+      <BackToTopButton scrollY={scrollY} />
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
